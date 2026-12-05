@@ -29,7 +29,14 @@
     h1 em { color:var(--blue); font-weight:400; }
     .hero-copy { max-width:465px; margin:22px 0 24px; color:var(--muted); font-size:15px; line-height:1.75; }
     .checker { max-width:540px; padding:18px; border:1px solid var(--line); border-radius:12px; background:#fffefa; box-shadow:0 8px 24px rgba(32,43,53,.05); }
-    .checker label { display:block; margin:0 0 10px 2px; font-size:12px; font-weight:700; }
+    .progress-summary { display:flex; justify-content:space-between; gap:12px; align-items:baseline; margin:0 2px 8px; }
+    .progress-summary label { font-size:12px; font-weight:700; }
+    .progress-count { color:var(--blue-dark); font-size:12px; font-weight:750; font-variant-numeric:tabular-nums; white-space:nowrap; }
+    .progress-track { display:block; width:100%; height:12px; margin:0 0 7px; overflow:hidden; appearance:none; border:0; border-radius:999px; background:#e8e8df; }
+    .progress-track::-webkit-progress-bar { border-radius:999px; background:#e8e8df; }
+    .progress-track::-webkit-progress-value { border-radius:999px; background:linear-gradient(90deg,var(--blue),#6c9a83); transition:width .35s ease; }
+    .progress-track::-moz-progress-bar { border-radius:999px; background:linear-gradient(90deg,var(--blue),#6c9a83); }
+    .progress-help { margin:0 2px 16px; color:var(--muted); font-size:10px; }
     .checker textarea { display:block; width:100%; min-height:142px; resize:vertical; padding:13px 14px; border:1px solid var(--line); border-radius:8px; outline:none; background:#fffefa; color:var(--ink); font-size:14px; line-height:1.6; }
     .checker textarea:focus { border-color:var(--blue); box-shadow:0 0 0 3px rgba(49,93,120,.12); }
     .checker textarea::placeholder { color:#929a93; }
@@ -121,6 +128,9 @@
         <h1>Words used.<br><em>Words counted.</em></h1>
         <p class="hero-copy">Write a sentence, a paragraph, or a whole page. We’ll compare it with the German word collection, count the matches, and keep a running tally of each word you use.</p>
         <form class="checker" id="checker">
+          <div class="progress-summary"><label for="collection-progress">Your collection progress</label><span class="progress-count" id="progress-count">0 of — words</span></div>
+          <progress class="progress-track" id="collection-progress" value="0" max="1" aria-label="Unique words from the collection you have used"></progress>
+          <p class="progress-help" id="progress-help">Use words from the collection in a checked passage to fill the bar. Repeats count once toward progress.</p>
           <label for="writing">Paste or write German text</label>
           <textarea id="writing" name="writing" placeholder="Schreibe hier einen Satz oder füge einen Absatz ein…"></textarea>
           <div class="check-row"><p class="checker-hint">Matches ignore capitalization and punctuation. Repeated words count each time you check.</p><button class="check-button" type="submit">Count collection words <span aria-hidden="true">→</span></button></div>
@@ -141,7 +151,7 @@
       <p class="collection-note">Collection status: <strong id="collection-status">loading…</strong></p>
     </section>
     <section class="tracking shell" id="tracking" aria-labelledby="tracking-title">
-      <div class="tracking-panel"><div class="tracking-head"><div><h2 id="tracking-title">Your word-use tally</h2><p id="tracking-note">Counts are saved in this browser on this device; they aren’t shared across devices or visitors.</p></div><button class="reset-button" id="reset-totals" type="button">Reset totals</button></div><ul class="usage-list" id="usage-list" aria-live="polite"><li class="usage-empty">No words counted yet. Check a passage to start your tally.</li></ul></div>
+      <div class="tracking-panel"><div class="tracking-head"><div><h2 id="tracking-title">Your word-use tally</h2><p>Counts are saved in this browser on this device; they aren’t shared across devices or visitors.</p></div><button class="reset-button" id="reset-totals" type="button">Reset totals</button></div><ul class="usage-list" id="usage-list" aria-live="polite"><li class="usage-empty">No words counted yet. Check a passage to start your tally.</li></ul></div>
     </section>
     <section class="practice shell" id="how-it-works" aria-labelledby="practice-title"><div><p class="eyebrow">How the count works</p><h2 id="practice-title">Write, check, discover.</h2><p>Every matching occurrence adds one to that word’s total. Check the same passage again and those occurrences are counted again.</p></div><a class="button-primary" href="#checker">Try it now <span aria-hidden="true">↑</span></a></section>
   </main>
@@ -155,6 +165,9 @@
     const resultDetail = document.querySelector('#result-detail');
     const collectionStatus = document.querySelector('#collection-status');
     const collectionBadge = document.querySelector('#collection-badge');
+    const progress = document.querySelector('#collection-progress');
+    const progressCount = document.querySelector('#progress-count');
+    const progressHelp = document.querySelector('#progress-help');
     const usageList = document.querySelector('#usage-list');
     let wordCollection = new Set();
     let usageTotals = loadUsageTotals();
@@ -168,18 +181,24 @@
         const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
         if (!saved || typeof saved !== 'object' || Array.isArray(saved)) return {};
         return Object.fromEntries(Object.entries(saved).filter(([word, count]) => typeof word === 'string' && Number.isSafeInteger(count) && count > 0));
-      } catch {
-        return {};
-      }
+      } catch { return {}; }
     }
 
     function saveUsageTotals() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(usageTotals));
-        return true;
-      } catch {
-        return false;
-      }
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(usageTotals)); return true; }
+      catch { return false; }
+    }
+
+    function updateProgress() {
+      const usedUniqueWords = Object.keys(usageTotals).filter((word) => wordCollection.has(word)).length;
+      const totalWords = wordCollection.size;
+      progress.max = Math.max(totalWords, 1);
+      progress.value = Math.min(usedUniqueWords, totalWords);
+      progressCount.textContent = `${usedUniqueWords.toLocaleString('de-DE')} of ${totalWords ? totalWords.toLocaleString('de-DE') : '—'} words`;
+      progress.setAttribute('aria-valuetext', `${usedUniqueWords} of ${totalWords} unique collection words used`);
+      progressHelp.textContent = totalWords
+        ? 'Counts unique collection words used at least once. Repeating a word adds to its tally, but not to progress.'
+        : 'Use words from the collection in a checked passage to fill the bar. Repeats count once toward progress.';
     }
 
     function renderUsageTotals() {
@@ -196,12 +215,9 @@
         const item = document.createElement('li');
         const label = document.createElement('span');
         const total = document.createElement('span');
-        label.className = 'usage-word';
-        total.className = 'usage-count';
-        label.textContent = word;
-        total.textContent = `${count.toLocaleString('de-DE')} ${count === 1 ? 'use' : 'uses'}`;
-        item.append(label, total);
-        usageList.append(item);
+        label.className = 'usage-word'; total.className = 'usage-count';
+        label.textContent = word; total.textContent = `${count.toLocaleString('de-DE')} ${count === 1 ? 'use' : 'uses'}`;
+        item.append(label, total); usageList.append(item);
       });
     }
 
@@ -210,10 +226,12 @@
         const response = await fetch('./german_80000_words.txt');
         if (!response.ok) throw new Error(`Collection request failed: ${response.status}`);
         const contents = await response.text();
-        wordCollection = new Set(contents.split(/\r?\n/).map(normalizeWord).filter(Boolean));
+        const words = contents.split(/\r?\n/).map((line) => line.replace(/^\s*\d+\s*\|\s*/, '')).map(normalizeWord).filter(Boolean);
+        wordCollection = new Set(words);
         const count = wordCollection.size;
         collectionStatus.textContent = `${count.toLocaleString('de-DE')} unique words loaded`;
         collectionBadge.textContent = count.toLocaleString('de-DE');
+        updateProgress();
       } catch {
         collectionStatus.textContent = 'could not load the word file';
         collectionBadge.textContent = '—';
@@ -238,6 +256,7 @@
       countsThisCheck.forEach((count, word) => { usageTotals[word] = (usageTotals[word] || 0) + count; });
       const saved = saveUsageTotals();
       renderUsageTotals();
+      updateProgress();
 
       result.hidden = false;
       resultCount.textContent = `${matches.length.toLocaleString('de-DE')} ${matches.length === 1 ? 'word' : 'words'} from the collection ${matches.length === 1 ? 'is' : 'are'} in your text.`;
@@ -257,9 +276,11 @@
       usageTotals = {};
       try { localStorage.removeItem(STORAGE_KEY); } catch { /* totals are still cleared for this page session */ }
       renderUsageTotals();
+      updateProgress();
     });
 
     renderUsageTotals();
+    updateProgress();
     loadCollection();
     document.querySelector('#year').textContent = new Date().getFullYear();
   </script>
