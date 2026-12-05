@@ -4,246 +4,263 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f8f6ef">
-  <meta name="description" content="Used Words Counted — write a passage and see how many words match our word collection.">
+  <meta name="description" content="Write a passage and see how many words match the German word collection. Keep track of your words as you practice.">
   <title>Used Words Counted — Every word counts</title>
   <style>
-    :root {
-      color-scheme: light;
-      --paper: #f8f6ef;
-      --ink: #202b35;
-      --muted: #68757c;
-      --blue: #315d78;
-      --blue-dark: #23475f;
-      --coral: #ed8b72;
-      --yellow: #f3d16f;
-      --mint: #cce5d2;
-      --line: rgba(32, 43, 53, .15);
-      --serif: Georgia, "Times New Roman", serif;
-      --sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    :root { --paper:#f8f6ef; --ink:#202b35; --muted:#68757c; --blue:#315d78; --blue-dark:#23475f; --coral:#ed8b72; --yellow:#f3d16f; --mint:#cce5d2; --line:rgba(32,43,53,.15); --serif:Georgia,"Times New Roman",serif; --sans:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif; }
+    * { box-sizing:border-box; }
+    html { scroll-behavior:smooth; }
+    body { margin:0; background:var(--paper); color:var(--ink); font-family:var(--sans); -webkit-font-smoothing:antialiased; }
+    a { color:inherit; }
+    button,textarea { font:inherit; }
+    .shell { width:min(1120px,calc(100% - 48px)); margin-inline:auto; }
+    .visually-hidden { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+    header { display:flex; align-items:center; justify-content:space-between; min-height:84px; border-bottom:1px solid var(--line); }
+    .brand { display:inline-flex; gap:11px; align-items:center; text-decoration:none; font-size:15px; font-weight:780; letter-spacing:-.045em; }
+    .brand-mark { display:grid; width:34px; height:34px; place-items:center; border-radius:11px 11px 11px 3px; background:var(--coral); color:var(--ink); font-family:var(--serif); font-size:22px; font-style:italic; transform:rotate(-4deg); }
+    nav { display:flex; gap:28px; align-items:center; }
+    nav a { color:var(--muted); font-size:13px; text-decoration:none; }
+    nav a:hover,nav a:focus-visible { color:var(--blue); }
+    .nav-cta { padding:11px 16px; border:1px solid var(--ink); border-radius:999px; color:var(--ink); }
+    .hero { display:grid; grid-template-columns:minmax(0,1.08fr) minmax(320px,.92fr); gap:60px; align-items:center; padding-block:74px 68px; }
+    .eyebrow { display:flex; gap:9px; align-items:center; margin:0 0 20px; color:var(--blue); font-size:11px; font-weight:750; letter-spacing:.15em; text-transform:uppercase; }
+    .eyebrow::before { width:22px; height:2px; border-radius:2px; background:var(--coral); content:""; }
+    h1 { max-width:650px; margin:0; font-family:var(--serif); font-size:clamp(52px,7vw,82px); font-weight:400; letter-spacing:-.075em; line-height:.98; }
+    h1 em { color:var(--blue); font-weight:400; }
+    .hero-copy { max-width:465px; margin:22px 0 24px; color:var(--muted); font-size:15px; line-height:1.75; }
+    .checker { max-width:540px; padding:18px; border:1px solid var(--line); border-radius:12px; background:#fffefa; box-shadow:0 8px 24px rgba(32,43,53,.05); }
+    .checker label { display:block; margin:0 0 10px 2px; font-size:12px; font-weight:700; }
+    .checker textarea { display:block; width:100%; min-height:142px; resize:vertical; padding:13px 14px; border:1px solid var(--line); border-radius:8px; outline:none; background:#fffefa; color:var(--ink); font-size:14px; line-height:1.6; }
+    .checker textarea:focus { border-color:var(--blue); box-shadow:0 0 0 3px rgba(49,93,120,.12); }
+    .checker textarea::placeholder { color:#929a93; }
+    .check-row { display:flex; justify-content:space-between; gap:14px; align-items:center; margin-top:12px; }
+    .checker-hint { margin:0; color:var(--muted); font-size:11px; line-height:1.5; }
+    .check-button,.reset-button { flex:0 0 auto; padding:11px 16px; border:0; border-radius:7px; background:var(--blue); color:white; cursor:pointer; font-size:13px; font-weight:650; }
+    .check-button:hover { background:var(--blue-dark); }
+    .result { margin-top:14px; padding:14px; border-radius:8px; background:#eef4ed; }
+    .result[hidden] { display:none; }
+    .result-count { margin:0; color:var(--blue-dark); font-size:15px; font-weight:750; }
+    .result-detail { margin:5px 0 0; color:var(--muted); font-size:12px; line-height:1.6; overflow-wrap:anywhere; }
+    .result-detail strong { color:var(--ink); }
+    .study-scene { position:relative; min-height:350px; display:grid; place-items:center; }
+    .study-card { position:relative; z-index:2; width:min(100%,380px); min-height:265px; padding:27px 29px; overflow:hidden; border:1px solid rgba(32,43,53,.1); border-radius:15px; background:#fffefa; box-shadow:0 20px 50px rgba(32,43,53,.12); transform:rotate(2deg); }
+    .study-card::before { position:absolute; top:0; right:0; width:0; height:0; border-top:45px solid var(--yellow); border-left:45px solid transparent; content:""; }
+    .card-top { display:flex; justify-content:space-between; align-items:center; color:var(--muted); font-size:10px; font-weight:700; letter-spacing:.11em; text-transform:uppercase; }
+    .card-top .star { color:#c68d21; font-size:18px; }
+    .study-card h2 { margin:29px 0 4px; color:var(--blue); font-family:var(--serif); font-size:49px; font-weight:400; letter-spacing:-.055em; }
+    .phonetic { margin:0; color:var(--muted); font-family:var(--serif); font-size:15px; font-style:italic; }
+    .study-card .definition { margin:17px 0 0; font-size:14px; line-height:1.55; }
+    .card-footer { display:flex; gap:8px; align-items:center; margin-top:19px; padding-top:13px; border-top:1px solid var(--line); color:var(--muted); font-size:11px; }
+    .card-footer span { color:var(--blue); font-weight:700; }
+    .floating { position:absolute; z-index:1; display:grid; place-items:center; border-radius:12px; box-shadow:0 12px 28px rgba(32,43,53,.1); }
+    .floating-a { top:8px; right:15px; width:72px; height:72px; background:var(--mint); color:var(--blue); font-family:var(--serif); font-size:31px; transform:rotate(10deg); }
+    .floating-b { bottom:12px; left:3px; width:82px; height:64px; background:#f5c2ad; color:#784b3c; font-size:12px; font-weight:750; transform:rotate(-8deg); }
+    .floating-c { right:0; bottom:20px; padding:11px 14px; border:1px solid var(--line); background:#fffefa; color:var(--muted); font-size:11px; transform:rotate(4deg); }
+    .floating-c strong { margin-right:5px; color:var(--blue); }
+    .spark { position:absolute; color:#d29d2d; font-size:28px; }
+    .spark-one { top:48px; left:27px; }
+    .spark-two { right:14px; top:145px; color:var(--coral); font-size:20px; }
+    .strip { border-block:1px solid var(--line); }
+    .strip-inner { display:flex; justify-content:space-between; gap:24px; align-items:center; padding-block:21px; }
+    .strip p { margin:0; color:var(--muted); font-size:12px; }
+    .strip strong { color:var(--ink); font-size:12px; }
+    .streak { display:flex; gap:9px; align-items:center; white-space:nowrap; }
+    .streak-icon { display:grid; width:24px; height:24px; place-items:center; border-radius:50%; background:#f5c2ad; color:#7c493b; font-size:13px; }
+    .collection { padding-block:70px 82px; }
+    .section-heading { display:flex; justify-content:space-between; gap:25px; align-items:end; margin-bottom:25px; }
+    .section-heading .eyebrow { margin-bottom:13px; }
+    h2.section-title { margin:0; font-family:var(--serif); font-size:clamp(34px,4vw,48px); font-weight:400; letter-spacing:-.055em; }
+    .section-heading>p { max-width:315px; margin:0 0 5px; color:var(--muted); font-size:13px; line-height:1.65; }
+    .word-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; }
+    .mini-card { min-height:112px; padding:20px; border:1px solid var(--line); border-radius:10px; background:rgba(255,255,255,.48); }
+    .mini-card h3 { margin:0 0 8px; color:var(--blue); font-family:var(--serif); font-size:24px; font-weight:400; }
+    .mini-card p { margin:0; color:var(--muted); font-size:12px; line-height:1.55; }
+    .collection-note { margin:14px 0 0; color:var(--muted); font-size:12px; }
+    .tracking { padding:0 0 75px; }
+    .tracking-panel { padding:25px 28px; border:1px solid var(--line); border-radius:13px; background:#fffefa; }
+    .tracking-head { display:flex; justify-content:space-between; gap:20px; align-items:center; }
+    .tracking-head h2 { margin:0; font-family:var(--serif); font-size:29px; font-weight:400; letter-spacing:-.04em; }
+    .tracking-head p { margin:6px 0 0; color:var(--muted); font-size:12px; }
+    .reset-button { border:1px solid var(--line); background:transparent; color:var(--muted); font-size:11px; }
+    .reset-button:hover { border-color:var(--coral); color:var(--ink); }
+    .usage-list { display:grid; grid-template-columns:repeat(3,1fr); gap:8px 18px; margin:20px 0 0; padding:0; list-style:none; }
+    .usage-list li { display:flex; justify-content:space-between; gap:12px; padding:9px 0; border-bottom:1px solid var(--line); font-size:13px; }
+    .usage-list .usage-word { color:var(--blue-dark); font-weight:650; }
+    .usage-list .usage-count { color:var(--muted); font-variant-numeric:tabular-nums; }
+    .usage-empty { grid-column:1/-1; margin:0; color:var(--muted); font-size:13px; }
+    .practice { display:grid; grid-template-columns:1fr auto; gap:30px; align-items:center; margin-bottom:70px; padding:30px 34px; border-radius:13px; background:var(--mint); }
+    .practice .eyebrow { margin-bottom:10px; color:var(--blue-dark); }
+    .practice h2 { margin:0 0 7px; font-family:var(--serif); font-size:29px; font-weight:400; letter-spacing:-.045em; }
+    .practice p:not(.eyebrow) { margin:0; color:#4d675d; font-size:13px; line-height:1.6; }
+    .button-primary { padding:12px 18px; border-radius:7px; background:var(--ink); color:white; font-size:13px; font-weight:650; text-decoration:none; white-space:nowrap; }
+    .button-primary:hover { background:#394d5c; }
+    footer { display:flex; justify-content:space-between; gap:20px; padding-block:24px; border-top:1px solid var(--line); color:var(--muted); font-size:11px; }
+    footer p { margin:0; }
+    @media (max-width:850px) { .word-grid { grid-template-columns:repeat(2,1fr); } .usage-list { grid-template-columns:repeat(2,1fr); } }
+    @media (max-width:760px) {
+      .shell { width:min(100% - 36px,560px); } header { min-height:70px; } nav { gap:14px; } nav a:not(.nav-cta) { display:none; }
+      .hero { grid-template-columns:1fr; gap:26px; padding-block:57px 45px; } .study-scene { min-height:330px; } .study-card { max-width:360px; }
+      .floating-a { right:3px; } .floating-b { left:0; } .strip-inner { align-items:flex-start; flex-direction:column; gap:12px; }
+      .collection { padding-block:57px 48px; } .section-heading { align-items:flex-start; flex-direction:column; } .word-grid { grid-template-columns:1fr; }
+      .tracking-panel { padding:21px; } .tracking-head { align-items:flex-start; flex-direction:column; } .usage-list { grid-template-columns:1fr; }
+      .practice { grid-template-columns:1fr; gap:20px; margin-bottom:50px; padding:26px; } .practice .button-primary { justify-self:start; }
+      .check-row { align-items:flex-start; flex-direction:column; }
     }
-
-    * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
-    body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--sans); -webkit-font-smoothing: antialiased; }
-    a { color: inherit; }
-    button, textarea { font: inherit; }
-    .shell { width: min(1120px, calc(100% - 48px)); margin-inline: auto; }
-    .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
-
-    header { display: flex; align-items: center; justify-content: space-between; min-height: 84px; border-bottom: 1px solid var(--line); }
-    .brand { display: inline-flex; gap: 11px; align-items: center; text-decoration: none; font-size: 15px; font-weight: 780; letter-spacing: -.045em; }
-    .brand-mark { display: grid; width: 34px; height: 34px; place-items: center; border-radius: 11px 11px 11px 3px; background: var(--coral); color: var(--ink); font-family: var(--serif); font-size: 22px; font-style: italic; transform: rotate(-4deg); }
-    nav { display: flex; gap: 28px; align-items: center; }
-    nav a { color: var(--muted); font-size: 13px; text-decoration: none; }
-    nav a:hover, nav a:focus-visible { color: var(--blue); }
-    .nav-cta { padding: 11px 16px; border: 1px solid var(--ink); border-radius: 999px; color: var(--ink); }
-
-    .hero { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(320px, .92fr); gap: 60px; align-items: center; padding-block: 74px 68px; }
-    .eyebrow { display: flex; gap: 9px; align-items: center; margin: 0 0 20px; color: var(--blue); font-size: 11px; font-weight: 750; letter-spacing: .15em; text-transform: uppercase; }
-    .eyebrow::before { width: 22px; height: 2px; border-radius: 2px; background: var(--coral); content: ""; }
-    h1 { max-width: 650px; margin: 0; font-family: var(--serif); font-size: clamp(52px, 7vw, 82px); font-weight: 400; letter-spacing: -.075em; line-height: .98; }
-    h1 em { color: var(--blue); font-weight: 400; }
-    .hero-copy { max-width: 465px; margin: 22px 0 24px; color: var(--muted); font-size: 15px; line-height: 1.75; }
-
-    .checker { max-width: 540px; padding: 18px; border: 1px solid var(--line); border-radius: 12px; background: #fffefa; box-shadow: 0 8px 24px rgba(32,43,53,.05); }
-    .checker label { display: block; margin: 0 0 10px 2px; font-size: 12px; font-weight: 700; }
-    .checker textarea { display: block; width: 100%; min-height: 142px; resize: vertical; padding: 13px 14px; border: 1px solid var(--line); border-radius: 8px; outline: none; background: #fffefa; color: var(--ink); font-size: 14px; line-height: 1.6; }
-    .checker textarea:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(49,93,120,.12); }
-    .checker textarea::placeholder { color: #929a93; }
-    .check-row { display: flex; justify-content: space-between; gap: 14px; align-items: center; margin-top: 12px; }
-    .checker-hint { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.5; }
-    .check-button { flex: 0 0 auto; padding: 11px 16px; border: 0; border-radius: 7px; background: var(--blue); color: white; cursor: pointer; font-size: 13px; font-weight: 650; }
-    .check-button:hover { background: var(--blue-dark); }
-    .result { margin-top: 14px; padding: 14px; border-radius: 8px; background: #eef4ed; }
-    .result[hidden] { display: none; }
-    .result-count { margin: 0; color: var(--blue-dark); font-size: 15px; font-weight: 750; }
-    .result-detail { margin: 5px 0 0; color: var(--muted); font-size: 12px; line-height: 1.6; }
-    .result-detail strong { color: var(--ink); }
-
-    .study-scene { position: relative; min-height: 350px; display: grid; place-items: center; }
-    .study-card { position: relative; z-index: 2; width: min(100%, 380px); min-height: 265px; padding: 27px 29px; overflow: hidden; border: 1px solid rgba(32,43,53,.1); border-radius: 15px; background: #fffefa; box-shadow: 0 20px 50px rgba(32,43,53,.12); transform: rotate(2deg); }
-    .study-card::before { position: absolute; top: 0; right: 0; width: 0; height: 0; border-top: 45px solid var(--yellow); border-left: 45px solid transparent; content: ""; }
-    .card-top { display: flex; justify-content: space-between; align-items: center; color: var(--muted); font-size: 10px; font-weight: 700; letter-spacing: .11em; text-transform: uppercase; }
-    .card-top .star { color: #c68d21; font-size: 18px; }
-    .study-card h2 { margin: 29px 0 4px; color: var(--blue); font-family: var(--serif); font-size: 49px; font-weight: 400; letter-spacing: -.055em; }
-    .phonetic { margin: 0; color: var(--muted); font-family: var(--serif); font-size: 15px; font-style: italic; }
-    .study-card .definition { margin: 17px 0 0; font-size: 14px; line-height: 1.55; }
-    .card-footer { display: flex; gap: 8px; align-items: center; margin-top: 19px; padding-top: 13px; border-top: 1px solid var(--line); color: var(--muted); font-size: 11px; }
-    .card-footer span { color: var(--blue); font-weight: 700; }
-    .floating { position: absolute; z-index: 1; display: grid; place-items: center; border-radius: 12px; box-shadow: 0 12px 28px rgba(32,43,53,.1); }
-    .floating-a { top: 8px; right: 15px; width: 72px; height: 72px; background: var(--mint); color: var(--blue); font-family: var(--serif); font-size: 31px; transform: rotate(10deg); }
-    .floating-b { bottom: 12px; left: 3px; width: 82px; height: 64px; background: #f5c2ad; color: #784b3c; font-size: 12px; font-weight: 750; transform: rotate(-8deg); }
-    .floating-c { right: 0; bottom: 20px; padding: 11px 14px; border: 1px solid var(--line); background: #fffefa; color: var(--muted); font-size: 11px; transform: rotate(4deg); }
-    .floating-c strong { margin-right: 5px; color: var(--blue); }
-    .spark { position: absolute; color: #d29d2d; font-size: 28px; }
-    .spark-one { top: 48px; left: 27px; }
-    .spark-two { right: 14px; top: 145px; color: var(--coral); font-size: 20px; }
-
-    .strip { border-block: 1px solid var(--line); }
-    .strip-inner { display: flex; justify-content: space-between; gap: 24px; align-items: center; padding-block: 21px; }
-    .strip p { margin: 0; color: var(--muted); font-size: 12px; }
-    .strip strong { color: var(--ink); font-size: 12px; }
-    .streak { display: flex; gap: 9px; align-items: center; white-space: nowrap; }
-    .streak-icon { display: grid; width: 24px; height: 24px; place-items: center; border-radius: 50%; background: #f5c2ad; color: #7c493b; font-size: 13px; }
-
-    .collection { padding-block: 70px 82px; }
-    .section-heading { display: flex; justify-content: space-between; gap: 25px; align-items: end; margin-bottom: 25px; }
-    .section-heading .eyebrow { margin-bottom: 13px; }
-    h2.section-title { margin: 0; font-family: var(--serif); font-size: clamp(34px, 4vw, 48px); font-weight: 400; letter-spacing: -.055em; }
-    .section-heading > p { max-width: 315px; margin: 0 0 5px; color: var(--muted); font-size: 13px; line-height: 1.65; }
-    .word-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
-    .mini-card { position: relative; min-height: 160px; padding: 20px; border: 1px solid var(--line); border-radius: 10px; background: rgba(255,255,255,.48); transition: transform .2s ease, background .2s ease; }
-    .mini-card:hover { transform: translateY(-3px); background: #fffefa; }
-    .mini-card .part { margin: 0 0 15px; color: var(--muted); font-size: 10px; font-weight: 700; letter-spacing: .13em; text-transform: uppercase; }
-    .mini-card h3 { margin: 0 0 8px; color: var(--blue); font-family: var(--serif); font-size: 24px; font-weight: 400; letter-spacing: -.04em; }
-    .mini-card p:last-child { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.55; }
-    .collection-note { margin: 14px 0 0; color: var(--muted); font-size: 12px; }
-
-    .practice { display: grid; grid-template-columns: 1fr auto; gap: 30px; align-items: center; margin-bottom: 70px; padding: 30px 34px; border-radius: 13px; background: var(--mint); }
-    .practice .eyebrow { margin-bottom: 10px; color: var(--blue-dark); }
-    .practice h2 { margin: 0 0 7px; font-family: var(--serif); font-size: 29px; font-weight: 400; letter-spacing: -.045em; }
-    .practice p:not(.eyebrow) { margin: 0; color: #4d675d; font-size: 13px; line-height: 1.6; }
-    .button-primary { padding: 12px 18px; border-radius: 7px; background: var(--ink); color: white; font-size: 13px; font-weight: 650; text-decoration: none; white-space: nowrap; }
-    .button-primary:hover { background: #394d5c; }
-    footer { display: flex; justify-content: space-between; gap: 20px; padding-block: 24px; border-top: 1px solid var(--line); color: var(--muted); font-size: 11px; }
-    footer p { margin: 0; }
-
-    @media (max-width: 850px) { .word-grid { grid-template-columns: repeat(2, 1fr); } }
-    @media (max-width: 760px) {
-      .shell { width: min(100% - 36px, 560px); }
-      header { min-height: 70px; }
-      nav { gap: 14px; }
-      nav a:not(.nav-cta) { display: none; }
-      .hero { grid-template-columns: 1fr; gap: 26px; padding-block: 57px 45px; }
-      .study-scene { min-height: 330px; }
-      .study-card { max-width: 360px; }
-      .floating-a { right: 3px; }
-      .floating-b { left: 0; }
-      .strip-inner { align-items: flex-start; flex-direction: column; gap: 12px; }
-      .collection { padding-block: 57px 62px; }
-      .section-heading { align-items: flex-start; flex-direction: column; }
-      .word-grid { grid-template-columns: 1fr; }
-      .mini-card { min-height: auto; }
-      .practice { grid-template-columns: 1fr; gap: 20px; margin-bottom: 50px; padding: 26px; }
-      .practice .button-primary { justify-self: start; }
-      .check-row { align-items: flex-start; flex-direction: column; }
-    }
-    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; } }
+    @media (prefers-reduced-motion:reduce) { *,*::before,*::after { scroll-behavior:auto!important; transition-duration:.01ms!important; } }
   </style>
 </head>
 <body>
   <header class="shell">
     <a class="brand" href="#top" aria-label="Used Words Counted home"><span class="brand-mark" aria-hidden="true">u</span>used words counted</a>
-    <nav aria-label="Main navigation">
-      <a href="#collection">Word collection</a>
-      <a href="#how-it-works">How it works</a>
-      <a class="nav-cta" href="#checker">Count your words <span aria-hidden="true">↗</span></a>
-    </nav>
+    <nav aria-label="Main navigation"><a href="#collection">Word collection</a><a href="#tracking">Usage totals</a><a class="nav-cta" href="#checker">Count your words <span aria-hidden="true">↗</span></a></nav>
   </header>
-
   <main id="top">
     <section class="hero shell" aria-labelledby="hero-title">
       <div>
-        <p class="eyebrow">A small daily language habit</p>
+        <p class="eyebrow">A German vocabulary habit</p>
         <h1>Words used.<br><em>Words counted.</em></h1>
-        <p class="hero-copy">Write a sentence, a paragraph, or a whole page. We’ll count how many words from our collection you’ve used and show you which ones matched.</p>
+        <p class="hero-copy">Write a sentence, a paragraph, or a whole page. We’ll compare it with the German word collection, count the matches, and keep a running tally of each word you use.</p>
         <form class="checker" id="checker">
-          <label for="writing">Paste or write your text</label>
-          <textarea id="writing" name="writing" placeholder="Start writing here… Try using words like petrichor, sonder, or eloquent."></textarea>
-          <div class="check-row">
-            <p class="checker-hint">Matches are case-insensitive. Punctuation is ignored; repeated words count each time.</p>
-            <button class="check-button" type="submit">Count collection words <span aria-hidden="true">→</span></button>
-          </div>
-          <div class="result" id="result" role="status" aria-live="polite" hidden>
-            <p class="result-count" id="result-count"></p>
-            <p class="result-detail" id="result-detail"></p>
-          </div>
+          <label for="writing">Paste or write German text</label>
+          <textarea id="writing" name="writing" placeholder="Schreibe hier einen Satz oder füge einen Absatz ein…"></textarea>
+          <div class="check-row"><p class="checker-hint">Matches ignore capitalization and punctuation. Repeated words count each time you check.</p><button class="check-button" type="submit">Count collection words <span aria-hidden="true">→</span></button></div>
+          <div class="result" id="result" role="status" aria-live="polite" hidden><p class="result-count" id="result-count"></p><p class="result-detail" id="result-detail"></p></div>
         </form>
       </div>
-
       <div class="study-scene" aria-label="Decorative vocabulary flashcard illustration">
-        <span class="spark spark-one" aria-hidden="true">✳</span>
-        <span class="spark spark-two" aria-hidden="true">✦</span>
-        <div class="floating floating-a" aria-hidden="true">あ</div>
-        <div class="floating floating-b" aria-hidden="true">A · B · C</div>
-        <div class="floating floating-c" aria-hidden="true"><strong>✓</strong> every word counts</div>
-        <article class="study-card" aria-labelledby="featured-word">
-          <div class="card-top"><span>Word collection</span><span class="star" aria-hidden="true">✦</span></div>
-          <h2 id="featured-word">petrichor</h2>
-          <p class="phonetic">/ˈpɛtrɪkɔːr/ &nbsp;·&nbsp; noun</p>
-          <p class="definition">The fresh, earthy smell after rain falls on warm, dry ground.</p>
-          <div class="card-footer"><span>EXAMPLE</span> That first petrichor meant spring had arrived.</div>
-        </article>
+        <span class="spark spark-one" aria-hidden="true">✳</span><span class="spark spark-two" aria-hidden="true">✦</span>
+        <div class="floating floating-a" aria-hidden="true">Aa</div><div class="floating floating-b" aria-hidden="true">A · B · C</div>
+        <div class="floating floating-c" aria-hidden="true"><strong id="collection-badge">…</strong> words</div>
+        <article class="study-card" aria-labelledby="featured-word"><div class="card-top"><span>German collection</span><span class="star" aria-hidden="true">✦</span></div><h2 id="featured-word">Wörter</h2><p class="phonetic">/ˈvœrtɐ/ &nbsp;·&nbsp; Substantiv</p><p class="definition">A collection of words gives language learners a world of familiar and unfamiliar territory to explore.</p><div class="card-footer"><span>GERMAN</span> Every word in the collection counts.</div></article>
       </div>
     </section>
-
-    <div class="strip">
-      <div class="strip-inner shell">
-        <p><strong>One word at a time.</strong> Read it, say it, use it, remember it.</p>
-        <p class="streak"><span class="streak-icon" aria-hidden="true">✦</span> A little practice goes a long way</p>
-      </div>
-    </div>
-
+    <div class="strip"><div class="strip-inner shell"><p><strong>One word at a time.</strong> Read it, say it, use it, remember it.</p><p class="streak"><span class="streak-icon" aria-hidden="true">✦</span> A little practice goes a long way</p></div></div>
     <section class="collection shell" id="collection" aria-labelledby="collection-title">
-      <div class="section-heading">
-        <div>
-          <p class="eyebrow">The website word collection</p>
-          <h2 class="section-title" id="collection-title">Words worth keeping.</h2>
-        </div>
-        <p>These are the words the checker looks for. We can grow this collection as you add more vocabulary.</p>
-      </div>
-      <div class="word-grid" id="word-list">
-        <article class="mini-card"><p class="part">noun · nature</p><h3>petrichor</h3><p>The earthy smell after rain falls on dry ground.</p></article>
-        <article class="mini-card"><p class="part">noun · perspective</p><h3>sonder</h3><p>The realization that every person has a life as vivid as your own.</p></article>
-        <article class="mini-card"><p class="part">noun · warmth</p><h3>apricity</h3><p>The warmth of the sun on a cold winter’s day.</p></article>
-        <article class="mini-card"><p class="part">adjective · expression</p><h3>eloquent</h3><p>Fluent or persuasive in speaking or writing.</p></article>
-      </div>
-      <p class="collection-note">Current collection: <strong>4 words</strong>. Matching ignores capitalization and punctuation.</p>
+      <div class="section-heading"><div><p class="eyebrow">The website word collection</p><h2 class="section-title" id="collection-title">German words worth knowing.</h2></div><p>The checker loads the full list from <code>german_80000_words.txt</code>. Here are a few entries from the collection.</p></div>
+      <div class="word-grid"><article class="mini-card"><h3>der</h3><p>German article</p></article><article class="mini-card"><h3>sein</h3><p>to be</p></article><article class="mini-card"><h3>Mensch</h3><p>person, human being</p></article><article class="mini-card"><h3>lernen</h3><p>to learn</p></article></div>
+      <p class="collection-note">Collection status: <strong id="collection-status">loading…</strong></p>
     </section>
-
-    <section class="practice shell" id="how-it-works" aria-labelledby="practice-title">
-      <div>
-        <p class="eyebrow">How the count works</p>
-        <h2 id="practice-title">Write, check, discover.</h2>
-        <p>We split your text into words, compare them with the collection, and count every matching occurrence.</p>
-      </div>
-      <a class="button-primary" href="#checker">Try it now <span aria-hidden="true">↑</span></a>
+    <section class="tracking shell" id="tracking" aria-labelledby="tracking-title">
+      <div class="tracking-panel"><div class="tracking-head"><div><h2 id="tracking-title">Your word-use tally</h2><p id="tracking-note">Counts are saved in this browser on this device; they aren’t shared across devices or visitors.</p></div><button class="reset-button" id="reset-totals" type="button">Reset totals</button></div><ul class="usage-list" id="usage-list" aria-live="polite"><li class="usage-empty">No words counted yet. Check a passage to start your tally.</li></ul></div>
     </section>
+    <section class="practice shell" id="how-it-works" aria-labelledby="practice-title"><div><p class="eyebrow">How the count works</p><h2 id="practice-title">Write, check, discover.</h2><p>Every matching occurrence adds one to that word’s total. Check the same passage again and those occurrences are counted again.</p></div><a class="button-primary" href="#checker">Try it now <span aria-hidden="true">↑</span></a></section>
   </main>
-
-  <footer class="shell">
-    <p>© <span id="year"></span> Used Words Counted</p>
-    <p>Made for curious minds and growing vocabularies.</p>
-  </footer>
-
+  <footer class="shell"><p>© <span id="year"></span> Used Words Counted</p><p>Made for curious minds and growing vocabularies.</p></footer>
   <script>
-    // Keep this set in sync with the words shown in the collection above.
-    const wordCollection = new Set(['petrichor', 'sonder', 'apricity', 'eloquent']);
+    const STORAGE_KEY = 'usedWordsCounted.usage.v1';
     const checker = document.querySelector('#checker');
     const writing = document.querySelector('#writing');
     const result = document.querySelector('#result');
     const resultCount = document.querySelector('#result-count');
     const resultDetail = document.querySelector('#result-detail');
+    const collectionStatus = document.querySelector('#collection-status');
+    const collectionBadge = document.querySelector('#collection-badge');
+    const usageList = document.querySelector('#usage-list');
+    let wordCollection = new Set();
+    let usageTotals = loadUsageTotals();
+
+    function normalizeWord(word) {
+      return word.normalize('NFKC').toLocaleLowerCase('de-DE').replace(/^[^\p{L}\p{M}\p{N}]+|[^\p{L}\p{M}\p{N}]+$/gu, '');
+    }
+
+    function loadUsageTotals() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+        if (!saved || typeof saved !== 'object' || Array.isArray(saved)) return {};
+        return Object.fromEntries(Object.entries(saved).filter(([word, count]) => typeof word === 'string' && Number.isSafeInteger(count) && count > 0));
+      } catch {
+        return {};
+      }
+    }
+
+    function saveUsageTotals() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(usageTotals));
+        return true;
+      } catch {
+        return false;
+      }
+    }
+
+    function renderUsageTotals() {
+      usageList.replaceChildren();
+      const entries = Object.entries(usageTotals).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'de')).slice(0, 30);
+      if (!entries.length) {
+        const empty = document.createElement('li');
+        empty.className = 'usage-empty';
+        empty.textContent = 'No words counted yet. Check a passage to start your tally.';
+        usageList.append(empty);
+        return;
+      }
+      entries.forEach(([word, count]) => {
+        const item = document.createElement('li');
+        const label = document.createElement('span');
+        const total = document.createElement('span');
+        label.className = 'usage-word';
+        total.className = 'usage-count';
+        label.textContent = word;
+        total.textContent = `${count.toLocaleString('de-DE')} ${count === 1 ? 'use' : 'uses'}`;
+        item.append(label, total);
+        usageList.append(item);
+      });
+    }
+
+    async function loadCollection() {
+      try {
+        const response = await fetch('./german_80000_words.txt');
+        if (!response.ok) throw new Error(`Collection request failed: ${response.status}`);
+        const contents = await response.text();
+        wordCollection = new Set(contents.split(/\r?\n/).map(normalizeWord).filter(Boolean));
+        const count = wordCollection.size;
+        collectionStatus.textContent = `${count.toLocaleString('de-DE')} unique words loaded`;
+        collectionBadge.textContent = count.toLocaleString('de-DE');
+      } catch {
+        collectionStatus.textContent = 'could not load the word file';
+        collectionBadge.textContent = '—';
+        result.hidden = false;
+        resultCount.textContent = 'The word collection could not be loaded.';
+        resultDetail.textContent = 'Open the page through a web server and keep german_80000_words.txt beside index.html.';
+      }
+    }
 
     checker.addEventListener('submit', (event) => {
       event.preventDefault();
-      const words = writing.value.toLocaleLowerCase().match(/[\p{L}\p{M}]+(?:['’][\p{L}\p{M}]+)*/gu) || [];
-      const matches = words.filter((word) => wordCollection.has(word));
-      const uniqueMatches = [...new Set(matches)];
+      if (!wordCollection.size) {
+        result.hidden = false;
+        resultCount.textContent = 'The word collection is not loaded yet.';
+        resultDetail.textContent = 'Please wait for the collection to load, then try again.';
+        return;
+      }
+      const tokens = writing.value.normalize('NFKC').match(/[\p{L}\p{M}\p{N}]+(?:['’][\p{L}\p{M}]+)*/gu) || [];
+      const matches = tokens.map(normalizeWord).filter((word) => word && wordCollection.has(word));
+      const countsThisCheck = new Map();
+      matches.forEach((word) => countsThisCheck.set(word, (countsThisCheck.get(word) || 0) + 1));
+      countsThisCheck.forEach((count, word) => { usageTotals[word] = (usageTotals[word] || 0) + count; });
+      const saved = saveUsageTotals();
+      renderUsageTotals();
 
       result.hidden = false;
-      resultCount.textContent = `${matches.length} ${matches.length === 1 ? 'word' : 'words'} from the collection ${matches.length === 1 ? 'is' : 'are'} in your text.`;
+      resultCount.textContent = `${matches.length.toLocaleString('de-DE')} ${matches.length === 1 ? 'word' : 'words'} from the collection ${matches.length === 1 ? 'is' : 'are'} in your text.`;
       resultDetail.replaceChildren();
-      if (uniqueMatches.length) {
-        resultDetail.append('Matched: ');
-        const matchedWords = document.createElement('strong');
-        matchedWords.textContent = uniqueMatches.map((word) => `${word}${matches.filter((match) => match === word).length > 1 ? ` (${matches.filter((match) => match === word).length}×)` : ''}`).join(', ');
-        resultDetail.append(matchedWords);
+      if (countsThisCheck.size) {
+        resultDetail.append('Matched this check: ');
+        const matched = document.createElement('strong');
+        matched.textContent = [...countsThisCheck].sort((a, b) => a[0].localeCompare(b[0], 'de')).map(([word, count]) => count > 1 ? `${word} (${count}×)` : word).join(', ');
+        resultDetail.append(matched);
+        if (!saved) resultDetail.append(' — browser storage is unavailable, so these totals may not persist after closing the page.');
       } else {
-        resultDetail.textContent = words.length ? 'No words from the current collection matched. Try one of the words listed below.' : 'Write or paste some text above, then check it.';
+        resultDetail.textContent = tokens.length ? 'No words from the German collection matched.' : 'Write or paste some text above, then check it.';
       }
     });
 
+    document.querySelector('#reset-totals').addEventListener('click', () => {
+      usageTotals = {};
+      try { localStorage.removeItem(STORAGE_KEY); } catch { /* totals are still cleared for this page session */ }
+      renderUsageTotals();
+    });
+
+    renderUsageTotals();
+    loadCollection();
     document.querySelector('#year').textContent = new Date().getFullYear();
   </script>
 </body>
